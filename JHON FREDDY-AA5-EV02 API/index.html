@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servicio de Autenticación - Registro e Inicio de Sesión</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button[type="submit"],
+        button[type="reset"] {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button[type="submit"] {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(0);
+        }
+
+        button[type="reset"] {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        button[type="reset"]:hover {
+            background: #e0e0e0;
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+
+        .response.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .response.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .response.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .info-box {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .info-box strong {
+            color: #333;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .tabs {
+                gap: 5px;
+            }
+
+            .tab-button {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Autenticación</h1>
+            <p>Servicio de Registro e Inicio de Sesión</p>
+        </div>
+
+        <!-- Pestañas de navegación -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('register')">Registro</button>
+            <button class="tab-button" onclick="switchTab('login')">Inicio de Sesión</button>
+        </div>
+
+        <!-- Pestaña de Registro -->
+        <div id="register" class="tab-content active">
+            <div class="info-box">
+                <strong>Crear una nueva cuenta:</strong> Ingresa un nombre de usuario y una contraseña para registrarte.
+            </div>
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="registerUsername">Nombre de Usuario:</label>
+                    <input 
+                        type="text" 
+                        id="registerUsername" 
+                        name="username" 
+                        placeholder="Ingresa tu nombre de usuario"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Contraseña:</label>
+                    <input 
+                        type="password" 
+                        id="registerPassword" 
+                        name="password" 
+                        placeholder="Ingresa una contraseña segura"
+                        required
+                    >
+                </div>
+                <div class="button-group">
+                    <button type="submit">Registrarse</button>
+                    <button type="reset">Limpiar</button>
+                </div>
+                <div id="registerResponse" class="response"></div>
+            </form>
+        </div>
+
+        <!-- Pestaña de Inicio de Sesión -->
+        <div id="login" class="tab-content">
+            <div class="info-box">
+                <strong>Inicia sesión:</strong> Usa tus credenciales para acceder a tu cuenta.
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginUsername">Nombre de Usuario:</label>
+                    <input 
+                        type="text" 
+                        id="loginUsername" 
+                        name="username" 
+                        placeholder="Ingresa tu nombre de usuario"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña:</label>
+                    <input 
+                        type="password" 
+                        id="loginPassword" 
+                        name="password" 
+                        placeholder="Ingresa tu contraseña"
+                        required
+                    >
+                </div>
+                <div class="button-group">
+                    <button type="submit">Iniciar Sesión</button>
+                    <button type="reset">Limpiar</button>
+                </div>
+                <div id="loginResponse" class="response"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Cambia entre las pestañas de Registro e Inicio de Sesión
+         * @param {string} tabName - Nombre de la pestaña a mostrar ('register' o 'login')
+         */
+        function switchTab(tabName) {
+            // Ocultar todos los contenidos de las pestañas
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Desactivar todos los botones de pestañas
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Mostrar la pestaña seleccionada
+            document.getElementById(tabName).classList.add('active');
+
+            // Activar el botón de la pestaña seleccionada
+            event.target.classList.add('active');
+
+            // Limpiar las respuestas previas
+            const responseElement = document.getElementById(tabName + 'Response');
+            if (responseElement) {
+                responseElement.innerHTML = '';
+                responseElement.className = 'response';
+            }
+        }
+
+        /**
+         * Maneja el envío del formulario de registro
+         * @param {Event} event - Evento del formulario
+         */
+        async function handleRegister(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const responseElement = document.getElementById('registerResponse');
+
+            // Validar que los campos no estén vacíos
+            if (!username || !password) {
+                showResponse(responseElement, 'Por favor, completa todos los campos', 'error');
+                return;
+            }
+
+            // Mostrar indicador de carga
+            responseElement.innerHTML = '<span class="loading"></span> Procesando...';
+            responseElement.className = 'response info';
+
+            try {
+                // Realizar la solicitud POST al endpoint de registro
+                const response = await fetch('http://127.0.0.1:5000/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                // Parsear la respuesta JSON
+                const data = await response.json();
+
+                // Determinar el tipo de respuesta según el código de estado
+                if (response.ok) {
+                    showResponse(responseElement, '✓ ' + data.message, 'success');
+                    document.getElementById('registerForm').reset();
+                } else {
+                    showResponse(responseElement, '✗ ' + data.message, 'error');
+                }
+            } catch (error) {
+                // Manejar errores de conexión
+                showResponse(
+                    responseElement, 
+                    '✗ Error de conexión: ' + error.message + '. Asegúrate de que el servidor está ejecutándose en http://127.0.0.1:5000', 
+                    'error'
+                );
+            }
+        }
+
+        /**
+         * Maneja el envío del formulario de inicio de sesión
+         * @param {Event} event - Evento del formulario
+         */
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const responseElement = document.getElementById('loginResponse');
+
+            // Validar que los campos no estén vacíos
+            if (!username || !password) {
+                showResponse(responseElement, 'Por favor, completa todos los campos', 'error');
+                return;
+            }
+
+            // Mostrar indicador de carga
+            responseElement.innerHTML = '<span class="loading"></span> Verificando credenciales...';
+            responseElement.className = 'response info';
+
+            try {
+                // Realizar la solicitud POST al endpoint de login
+                const response = await fetch('http://127.0.0.1:5000/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                // Parsear la respuesta JSON
+                const data = await response.json();
+
+                // Determinar el tipo de respuesta según el código de estado
+                if (response.ok) {
+                    showResponse(responseElement, '✓ ' + data.message, 'success');
+                    document.getElementById('loginForm').reset();
+                } else {
+                    showResponse(responseElement, '✗ ' + data.message, 'error');
+                }
+            } catch (error) {
+                // Manejar errores de conexión
+                showResponse(
+                    responseElement, 
+                    '✗ Error de conexión: ' + error.message + '. Asegúrate de que el servidor está ejecutándose en http://127.0.0.1:5000', 
+                    'error'
+                );
+            }
+        }
+
+        /**
+         * Muestra un mensaje de respuesta en la interfaz
+         * @param {HTMLElement} element - Elemento donde mostrar el mensaje
+         * @param {string} message - Mensaje a mostrar
+         * @param {string} type - Tipo de mensaje ('success', 'error', 'info')
+         */
+        function showResponse(element, message, type) {
+            element.innerHTML = message;
+            element.className = 'response ' + type;
+        }
+    </script>
+</body>
+</html>
